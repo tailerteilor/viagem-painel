@@ -1,0 +1,7 @@
+.wrangler/
+node_modules/
+.dev.vars
+.env*
+__pycache__/
+# respostas falhas do Overpass (sem uso)
+data/ov*.json

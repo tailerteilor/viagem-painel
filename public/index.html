@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Viagem POA">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Viagem Goioerê → Porto Alegre · painel de rota e clima</title>
+<meta name="description" content="Painel da viagem Goioerê (PR) → Porto Alegre (RS): trechos e qualidade das estradas, previsão do tempo hora a hora onde você estará, pedágios, paradas e alertas.">
+<meta name="theme-color" content="#0f1115">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23257de0'/%3E%3Cpath d='M14 48 L28 16 L36 16 L50 48' stroke='white' stroke-width='5' fill='none' stroke-linejoin='round'/%3E%3Cpath d='M32 22v6M32 34v6' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="styles.css?v=3">
+<script>
+  (function(){try{var t=localStorage.getItem('viagem.theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}})();
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">↯</div>
+      <div>
+        <h1><span id="hOrigin">Goioerê, PR</span> <span class="arrow">→</span> <span id="hDest">Porto Alegre, RS</span></h1>
+        <p class="sub" id="hSub">Rota, estradas, clima hora a hora e alertas</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn ghost" id="btnLive" title="Usar o GPS para acompanhar a viagem ao vivo" aria-label="Ao vivo">📍<span class="lbl"> Ao vivo</span></button>
+      <button class="btn ghost" id="btnShare" title="Copiar link com suas configurações" aria-label="Compartilhar">🔗<span class="lbl"> Compartilhar</span></button>
+      <button class="btn ghost icon" id="btnTheme" title="Alternar tema claro/escuro" aria-label="Alternar tema">◐</button>
+    </div>
+  </div>
+</header>
+
+<section class="controls" aria-label="Configurações da viagem">
+  <button class="btn ctl-toggle" id="btnCtl" aria-label="Ajustar data, horário e ritmo">⚙️ Ajustar viagem</button>
+  <div class="controls-inner">
+    <label class="ctl"><span>Data de saída</span><input type="date" id="inDate"></label>
+    <label class="ctl"><span>Horário</span><input type="time" id="inTime" step="300"></label>
+    <label class="ctl"><span>Ritmo</span>
+      <select id="inPace">
+        <option value="0.93">Mais rápido (≈ estimativa Google)</option>
+        <option value="1">Padrão da rota</option>
+        <option value="1.1">Cauteloso (+10%)</option>
+        <option value="1.2">Chuva / caminhões (+20%)</option>
+      </select>
+    </label>
+    <label class="ctl"><span>Modelo do tempo</span>
+      <select id="inModel">
+        <option value="best_match">Melhor combinação (Open-Meteo)</option>
+        <option value="ecmwf_ifs025">ECMWF (europeu)</option>
+        <option value="gfs_seamless">GFS (americano)</option>
+        <option value="icon_seamless">ICON (alemão)</option>
+      </select>
+    </label>
+    <button class="btn primary" id="btnRefresh">↻ Atualizar previsão</button>
+    <div class="status" id="wxStatus" role="status" aria-live="polite"></div>
+  </div>
+</section>
+
+<main>
+  <section class="live-panel" id="livePanel" aria-live="polite"><b>Carregando…</b></section>
+
+  <section class="kpis" id="kpis" aria-label="Resumo"></section>
+
+  <section class="card alerts-card">
+    <div class="card-h"><h2>Alertas da viagem</h2><span class="hint">calculados para o horário em que você passa em cada lugar</span></div>
+    <div id="alerts" class="alerts"></div>
+  </section>
+
+  <section class="map-grid">
+    <div class="card map-card">
+      <div class="card-h">
+        <h2>Mapa da rota</h2>
+        <div class="seg-ctl" role="radiogroup" aria-label="Colorir rota por">
+          <button data-color="rain" class="on">Chuva na hora</button>
+          <button data-color="pp">Prob. de chuva</button>
+          <button data-color="quality">Qualidade da estrada</button>
+        </div>
+      </div>
+      <div id="map" aria-label="Mapa interativo da rota"></div>
+      <div class="map-foot">
+        <div id="mapLegend" class="legend"></div>
+        <label class="chk"><input type="checkbox" id="chkRadar"> Radar de chuva ao vivo <span id="radarTime" class="muted"></span></label>
+        <label class="chk"><input type="checkbox" id="chkHours" checked> Posição a cada hora</label>
+      </div>
+      <p class="tip">Toque em qualquer ponto da rota para adicionar uma parada ou um desvio.</p>
+    </div>
+
+    <aside class="card side-card">
+      <div class="card-h"><h2>Paradas e desvios</h2></div>
+      <div id="stops"></div>
+      <div class="add-box">
+        <div class="add-row">
+          <select id="selStopCity" aria-label="Cidade para parada"></select>
+          <select id="selStopMin" aria-label="Duração">
+            <option value="10">10 min</option><option value="15">15 min</option><option value="20" selected>20 min</option>
+            <option value="30">30 min</option><option value="45">45 min</option><option value="60">1 h</option>
+            <option value="90">1h30</option><option value="120">2 h</option><option value="480">8 h (pernoite curto)</option><option value="600">10 h (pernoite)</option>
+          </select>
+          <button class="btn" id="btnAddStop">+ Parada</button>
+        </div>
+        <div class="sugs" id="stopSugs"></div>
+        <div class="add-row via">
+          <input id="inVia" placeholder="Desviar por uma cidade (ex.: Chapecó, SC)" aria-label="Cidade para desvio">
+          <button class="btn" id="btnAddVia">+ Desvio</button>
+        </div>
+        <p class="muted small" id="viaInfo">O desvio recalcula a rota inteira, com previsão e trechos novos.</p>
+      </div>
+      <div class="ext-links" id="extLinks"></div>
+    </aside>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><h2>A rota de ponta a ponta</h2><span class="hint">qualidade de cada trecho × chuva no momento em que você passa</span></div>
+    <div id="strip" class="chart"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><h2>O que você vai encontrar, minuto a minuto</h2><span class="hint">tempo no lugar onde você estará em cada momento</span></div>
+    <div id="timeline" class="chart"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><h2>Hora a hora: onde você estará e como estará o tempo</h2>
+      <span class="hint">clique numa linha para ver no mapa</span></div>
+    <div class="table-wrap"><table class="hourly" id="hourly"></table></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h">
+      <h2>Previsão completa ao longo da rota</h2>
+      <div class="seg-ctl" role="radiogroup" aria-label="Métrica do mapa de calor">
+        <button data-heat="pp" class="on">Probabilidade (%)</button>
+        <button data-heat="mm">Chuva (mm/h)</button>
+        <button data-heat="t">Temperatura</button>
+      </div>
+    </div>
+    <p class="hint block">Cada linha é um ponto da rota, a cada 20 km, e cada coluna é uma hora. O contorno marca a célula em que você estará: dá para ver se sair mais cedo ou mais tarde escapa da chuva.</p>
+    <div id="heatmap" class="chart heat-wrap"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><h2>Trechos e qualidade das estradas</h2><span class="hint">avaliação curada a partir de CNT, FIESC, DNIT, DER-PR, concessionárias e imprensa regional</span></div>
+    <div id="segments" class="segments"></div>
+  </section>
+
+  <section class="two-col">
+    <div class="card">
+      <div class="card-h"><h2>Perfil de altitude</h2><span class="hint">serras, vales e onde a neblina costuma formar</span></div>
+      <div id="elev" class="chart"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Pedágios</h2><span class="hint">carro de passeio · valores de referência</span></div>
+      <div id="tolls"></div>
+    </div>
+  </section>
+
+  <section class="two-col">
+    <div class="card">
+      <div class="card-h"><h2>Antes de sair</h2></div>
+      <ul class="checklist" id="checklist"></ul>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Telefones e links úteis</h2></div>
+      <div id="contacts"></div>
+    </div>
+  </section>
+
+  <section class="card sources">
+    <div class="card-h"><h2>Fontes e método</h2></div>
+    <div id="sources"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span id="footInfo"></span>
+</footer>
+
+<button class="live-bar" id="liveBar" aria-label="Situação ao vivo — voltar ao topo"></button>
+<div id="tt" class="tooltip" role="tooltip" hidden></div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="data.js?v=3"></script>
+<script src="app.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  // Painel da viagem Goioerê → Porto Alegre: site estático em viagem.dfcarvalho.com (Cloudflare Workers + static assets)
+  "name": "viagem-painel",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" },
+  "routes": [{ "pattern": "viagem.dfcarvalho.com", "custom_domain": true }],
+  "workers_dev": false
+}
