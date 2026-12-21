@@ -14,6 +14,24 @@ Dashboard estático para planejar e acompanhar a viagem de ~910 km entre Goioer�
 - **Modo ao vivo:** usa o GPS e o horário de quem acessa e recalcula tudo a partir do km atual. Mostra tempo agora, próximas horas, próximo alerta e pôr do sol.
 - **Mobile-first:** barra fixa ao vivo, ajustes recolhíveis, tabela em cartões, instalável na tela inicial (PWA).
 
+## Faça o seu: prompt para replicar
+
+Este painel foi feito com o [Claude Code](https://claude.com/claude-code) a partir de um pedido em linguagem natural. Para criar um parecido para a sua viagem, troque o que está entre colchetes e cole o texto abaixo num agente de código:
+
+```text
+Crie um painel web completíssimo para uma viagem de carro de [CIDADE DE ORIGEM] até [CIDADE DE DESTINO], saindo em [DATA] por volta das [HORA]. É uma estrada que eu não conheço.
+
+1. Rota: use o trajeto padrão (como o do Google Maps; o OSRM serve) e mostre em um mapa interativo com visão geral de toda a rota.
+2. Trechos: divida a rota em trechos (rodovia, cidades, km inicial e final) e dê uma nota de qualidade de 1 a 5 para cada um, com tipo de pista, quem administra, pedágios com valores atuais e pontos de atenção. Pesquise fontes reais (CNT, DNIT, concessionárias, imprensa regional) e indique o grau de confiança.
+3. Clima hora a hora: pegue a previsão do dia da viagem (Open-Meteo) e estime onde eu estarei em cada hora, para eu saber onde vou pegar chuva, trovoada, neblina, vento forte e noite. Mostre isso no mapa, em uma linha do tempo e em uma tabela.
+4. Informações de apoio: perfil de altitude, pedágios com total, pôr do sol, checklist antes de sair, telefones úteis e links para Google Maps e Waze.
+5. Opções: alterar data e hora de saída, ritmo de condução, adicionar paradas (com sugestões) e desvios por outras cidades.
+6. Tempo real: ao abrir o site, use a localização e o horário de quem acessa e recalcule tudo a partir de onde a pessoa está, com o tempo agora e nas próximas horas.
+7. Celular: layout adaptado para smartphone e instalável na tela inicial; tema claro e escuro; gráficos acessíveis com tooltips.
+
+Trabalhe em ciclos: construa, teste no navegador (desktop e celular), corrija e refine até ficar muito bom. No final, publique em [SEU DOMÍNIO].
+```
+
 ## Estrutura
 
 ```

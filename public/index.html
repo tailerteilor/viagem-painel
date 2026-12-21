@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#0f1115">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23257de0'/%3E%3Cpath d='M14 48 L28 16 L36 16 L50 48' stroke='white' stroke-width='5' fill='none' stroke-linejoin='round'/%3E%3Cpath d='M32 22v6M32 34v6' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 <script>
   (function(){try{var t=localStorage.getItem('viagem.theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}})();
 </script>
@@ -176,6 +176,23 @@
     <div class="card-h"><h2>Fontes e método</h2></div>
     <div id="sources"></div>
   </section>
+
+  <section class="card replicate" id="replicate">
+    <div class="card-h"><h2>Faça o seu: prompt para replicar este painel</h2>
+      <button class="btn sm" id="btnCopyPrompt">📋 Copiar prompt</button></div>
+    <p class="muted">Este painel foi feito com o Claude Code (IA da Anthropic) a partir de um pedido em linguagem natural. Troque o que está entre colchetes e cole num agente de código. O código-fonte está em <a href="https://github.com/tailerteilor/viagem-painel" target="_blank" rel="noopener">github.com/tailerteilor/viagem-painel</a>.</p>
+    <pre class="prompt" id="promptText">Crie um painel web completíssimo para uma viagem de carro de [CIDADE DE ORIGEM] até [CIDADE DE DESTINO], saindo em [DATA] por volta das [HORA]. É uma estrada que eu não conheço.
+
+1. Rota: use o trajeto padrão (como o do Google Maps; o OSRM serve) e mostre em um mapa interativo com visão geral de toda a rota.
+2. Trechos: divida a rota em trechos (rodovia, cidades, km inicial e final) e dê uma nota de qualidade de 1 a 5 para cada um, com tipo de pista, quem administra, pedágios com valores atuais e pontos de atenção. Pesquise fontes reais (CNT, DNIT, concessionárias, imprensa regional) e indique o grau de confiança.
+3. Clima hora a hora: pegue a previsão do dia da viagem (Open-Meteo) e estime onde eu estarei em cada hora, para eu saber onde vou pegar chuva, trovoada, neblina, vento forte e noite. Mostre isso no mapa, em uma linha do tempo e em uma tabela.
+4. Informações de apoio: perfil de altitude, pedágios com total, pôr do sol, checklist antes de sair, telefones úteis e links para Google Maps e Waze.
+5. Opções: alterar data e hora de saída, ritmo de condução, adicionar paradas (com sugestões) e desvios por outras cidades.
+6. Tempo real: ao abrir o site, use a localização e o horário de quem acessa e recalcule tudo a partir de onde a pessoa está, com o tempo agora e nas próximas horas.
+7. Celular: layout adaptado para smartphone e instalável na tela inicial; tema claro e escuro; gráficos acessíveis com tooltips.
+
+Trabalhe em ciclos: construa, teste no navegador (desktop e celular), corrija e refine até ficar muito bom. No final, publique em [SEU DOMÍNIO].</pre>
+  </section>
 </main>
 
 <footer class="foot">
@@ -187,7 +204,7 @@
 <div id="toast" class="toast" hidden></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="data.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="data.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

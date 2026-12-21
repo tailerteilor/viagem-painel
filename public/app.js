@@ -1442,6 +1442,11 @@ function bind() {
     try { if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({ title: 'Minha viagem Goioerê → Porto Alegre', url: u }); else { await navigator.clipboard.writeText(u); toast('Link copiado, com data, horário e paradas'); } }
     catch (e) { prompt('Copie o link:', u); }
   };
+  $('#btnCopyPrompt').onclick = async () => {
+    const el = $('#promptText');
+    try { await navigator.clipboard.writeText(el.textContent); toast('Prompt copiado'); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('Prompt selecionado: copie com Ctrl+C'); }
+  };
   $('#btnTheme').onclick = () => {
     const next = isDark() ? 'light' : 'dark';
     document.documentElement.dataset.theme = next; localStorage.setItem('viagem.theme', next);

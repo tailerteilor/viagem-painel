@@ -381,3 +381,9 @@ table.simple{width:100%;border-collapse:collapse;font-size:13px}
   .c-hr span{display:block;font-size:11px;font-weight:600}
   .c-pl b{font-size:14px}
 }
+
+/* ---------- prompt para replicar ---------- */
+.replicate p{margin:0 0 10px;font-size:13px}
+.replicate a{color:var(--accent)}
+.prompt{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);
+  font:12.5px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;word-break:break-word;max-height:340px;overflow:auto;color:var(--text)}
